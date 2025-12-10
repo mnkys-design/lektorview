@@ -136,7 +136,7 @@ export default function App() {
                          <h3 className="text-sm font-semibold text-gray-800 mb-2">How to use</h3>
                          <p className="text-xs text-gray-500 leading-relaxed">
                              Send a POST request to <code className="bg-gray-100 px-1 rounded">/api/comparisons</code> with your API key in the <code className="bg-gray-100 px-1 rounded">x-api-key</code> header.
-                             Include <code>originalText</code> and <code>correctedText</code> in the JSON body.
+                             Include <code>originalText</code> (optional) and <code>correctedText</code> in the JSON body.
                          </p>
                       </div>
                   </div>
@@ -213,36 +213,39 @@ export default function App() {
         {/* Editor Columns */}
         <div className="flex-1 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-gray-200 overflow-hidden">
           
-          {/* Left Column: Original */}
-          <div className="flex-1 flex flex-col min-w-0 bg-white">
-            <div className="px-6 py-3 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                <FileText size={14} /> Original Draft
-              </span>
-              <span className="text-xs text-red-500 bg-red-50 px-2 py-0.5 rounded-full font-medium">
-                {data?.changes.length || 0} Issues
-              </span>
+          {/* Left Column: Original (Only if originalText exists) */}
+          {data?.originalText && (
+            <div className="flex-1 flex flex-col min-w-0 bg-white">
+              <div className="px-6 py-3 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-2">
+                  <FileText size={14} /> Original Draft
+                </span>
+                <span className="text-xs text-red-500 bg-red-50 px-2 py-0.5 rounded-full font-medium">
+                  {data?.changes.length || 0} Issues
+                </span>
+              </div>
+              <div className="flex-1 overflow-y-auto p-8 relative">
+                {data && (
+                    <TextRenderer
+                      text={data.originalText}
+                      changes={data.changes}
+                      activeChangeId={activeChangeId}
+                      onHoverChange={(id) => {
+                        // Only set active if strictly needed
+                      }}
+                      onSelectChange={handleSelectChange}
+                      useCorrectedRange={false}
+                    />
+                )}
+              </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-8 relative">
-              {data && (
-                  <TextRenderer
-                    text={data.originalText}
-                    changes={data.changes}
-                    activeChangeId={activeChangeId}
-                    onHoverChange={(id) => {
-                      // Only set active if strictly needed
-                    }}
-                    onSelectChange={handleSelectChange}
-                  />
-              )}
-            </div>
-          </div>
+          )}
 
-          {/* Right Column: Corrected */}
+          {/* Right Column: Corrected (Or Single Text View) */}
           <div className="flex-1 flex flex-col min-w-0 bg-white/50">
             <div className="px-6 py-3 border-b border-gray-100 bg-green-50/30 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-green-700 flex items-center gap-2">
-                <CheckCircle2 size={14} /> Corrected Version
+                <CheckCircle2 size={14} /> {data?.originalText ? "Corrected Version" : "Text Analysis"}
               </span>
               <button 
                 onClick={() => data && navigator.clipboard.writeText(data.correctedText)}
@@ -252,7 +255,20 @@ export default function App() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-8 font-mono text-base leading-loose whitespace-pre-wrap text-gray-900">
-              {data?.correctedText}
+               {data && !data.originalText ? (
+                   /* Render with highlights if single text mode */
+                   <TextRenderer
+                     text={data.correctedText}
+                     changes={data.changes}
+                     activeChangeId={activeChangeId}
+                     onHoverChange={(id) => {}}
+                     onSelectChange={handleSelectChange}
+                     useCorrectedRange={true}
+                   />
+               ) : (
+                   /* Plain text if in comparison mode (highlights are on left) */
+                   data?.correctedText
+               )}
             </div>
           </div>
         </div>

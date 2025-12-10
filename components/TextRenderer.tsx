@@ -8,6 +8,7 @@ interface TextRendererProps {
   activeChangeId: string | null;
   onHoverChange: (id: string | null) => void;
   onSelectChange: (id: string) => void;
+  useCorrectedRange?: boolean;
 }
 
 // Map change types to highlighting styles
@@ -43,28 +44,36 @@ export const TextRenderer: React.FC<TextRendererProps> = ({
   activeChangeId,
   onHoverChange,
   onSelectChange,
+  useCorrectedRange = false,
 }) => {
   const [hoveredChange, setHoveredChange] = useState<Change | null>(null);
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null);
 
   // Sort changes by start position to process linearly
-  const sortedChanges = [...changes].sort((a, b) => a.originalRange.start - b.originalRange.start);
+  const sortedChanges = [...changes].sort((a, b) => {
+      const startA = useCorrectedRange ? (a.correctedRange?.start ?? 0) : a.originalRange.start;
+      const startB = useCorrectedRange ? (b.correctedRange?.start ?? 0) : b.originalRange.start;
+      return startA - startB;
+  });
   
   const segments = [];
   let lastIndex = 0;
 
   sortedChanges.forEach((change) => {
+    const range = useCorrectedRange ? change.correctedRange : change.originalRange;
+    if (!range) return; // Should not happen if data is correct, but safety check
+
     // 1. Text before the change
-    if (change.originalRange.start > lastIndex) {
+    if (range.start > lastIndex) {
       segments.push(
         <span key={`text-${lastIndex}`}>
-          {text.slice(lastIndex, change.originalRange.start)}
+          {text.slice(lastIndex, range.start)}
         </span>
       );
     }
 
     // 2. The changed text itself
-    const content = text.slice(change.originalRange.start, change.originalRange.end);
+    const content = text.slice(range.start, range.end);
     const isActive = activeChangeId === change.id;
 
     segments.push(
@@ -95,7 +104,7 @@ export const TextRenderer: React.FC<TextRendererProps> = ({
       </span>
     );
 
-    lastIndex = change.originalRange.end;
+    lastIndex = range.end;
   });
 
   // 3. Remaining text
