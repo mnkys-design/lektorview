@@ -123,14 +123,14 @@ app.post('/api/comparisons', authMiddleware, (req, res) => {
 
     const { originalText, correctedText, changeLog = [] } = req.body;
 
-    if (!originalText || !correctedText) {
-      console.error("[ERROR] Missing originalText or correctedText");
-      return res.status(400).json({ error: 'Original and corrected text are required.' });
+    if (!correctedText) {
+      console.error("[ERROR] Missing correctedText");
+      return res.status(400).json({ error: 'Corrected text is required.' });
     }
     
     const correctedChangeLog = changeLog.map((change, index) => {
         const { originalSnippet, correctedSnippet } = change;
-        const originalIndex = originalSnippet ? originalText.indexOf(originalSnippet) : -1;
+        const originalIndex = (originalText && originalSnippet) ? originalText.indexOf(originalSnippet) : -1;
         const correctedIndex = correctedSnippet ? correctedText.indexOf(correctedSnippet) : -1;
 
         return {

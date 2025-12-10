@@ -64,11 +64,13 @@ export const ChangeList: React.FC<ChangeListProps> = ({
             </div>
 
             <div className="mb-2">
-              <div className="text-sm font-medium text-gray-900 line-through decoration-red-400 decoration-2 opacity-60 truncate">
-                {change.originalSnippet || <span className="italic text-gray-400">[Deleted]</span>}
-              </div>
+              {change.originalSnippet && (
+                <div className="text-sm font-medium text-gray-900 line-through decoration-red-400 decoration-2 opacity-60 truncate">
+                   {change.originalSnippet}
+                </div>
+              )}
               <div className="text-sm font-medium text-green-700 flex items-center gap-1">
-                <span>→</span>
+                {change.originalSnippet && <span>→</span>}
                 <span>{change.correctedSnippet || <span className="italic text-gray-400">[Remove]</span>}</span>
               </div>
             </div>

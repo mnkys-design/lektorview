@@ -38,7 +38,7 @@ export interface Comparison {
   slug: string;
   title?: string;
   language?: string;
-  originalText: string;
+  originalText?: string;
   correctedText: string;
   changes: Change[];
   referenceSources: ReferenceSource[];
